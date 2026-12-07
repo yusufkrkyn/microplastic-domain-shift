@@ -1,4 +1,4 @@
-# Çalışma Planı — İP1, İP2, İP3 (2 ay)
+﻿# Çalışma Planı — İP1, İP2, İP3 (2 ay)
 
 **Dayanak:** TÜBİTAK 2209-A araştırma önerisi, son sürüm (vSON). İP1–İP3 = rapordaki 1–6. aylar, burada 2 aya sıkıştırıldı.
 **Dönem:** 9 Aralık 2026 – 7 Şubat 2027
@@ -32,7 +32,7 @@ vSON raporu iki kaynağı "aday" olarak bırakıp iki soruyu doğrulanmak üzere
 ### Hafta 0 · 9–13 Aralık: kurulum ve ilk veri
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
-| [ ] Çar 9 | 1 sa | 🧑 `gh auth login` ile GitHub'a giriş; 🤝 depoyu public olarak GitHub'a gönderme | GitHub'da depo |
+| [x] Çar 9 | 1 sa | 🧑 `gh auth login` ile GitHub'a giriş; 🤝 depoyu public olarak GitHub'a gönderme | GitHub'da depo |
 | [ ] Per 10 | 1 sa | 🧑 YOLO temelleri: bounding box, IoU, precision/recall, mAP@0.5 ve mAP@0.5:0.95 farkı | `docs/notlar/01_yolo_temelleri.md` |
 | [ ] Cum 11 | 1 sa | 🤝 Danışmana durum e-postası: iki doğrulama sorusunun cevabı, B planı için **onay isteği** + 🧑 Baniya vd. yazarlarına tam veri talebi + Zenodo EcoLens (23077899) erişim talebi (taslakları Claude hazırlar, **sen gönderirsin**). Adaylar: `docs/dis_veri_adaylari.md` | gönderilmiş 3 talep |
 | [ ] Cmt 12 | 2 sa | 🤝 **Pellet kararı (A/B)**, `prepare_hf.py`'yi karara göre güncelleme, testler, `hf3` veri kümesini oluşturma | `data/processed/hf3`, `stats.json` |
