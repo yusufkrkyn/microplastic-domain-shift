@@ -1,4 +1,4 @@
-﻿# Çalışma Planı — İP1, İP2, İP3 (2 ay)
+# Çalışma Planı — İP1, İP2, İP3 (2 ay)
 
 **Dayanak:** TÜBİTAK 2209-A araştırma önerisi, son sürüm (vSON). İP1–İP3 = rapordaki 1–6. aylar, burada 2 aya sıkıştırıldı.
 **Dönem:** 9 Aralık 2026 – 7 Şubat 2027
