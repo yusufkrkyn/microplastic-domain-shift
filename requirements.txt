@@ -1,0 +1,9 @@
+# PyTorch CUDA sürümü için önce:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+ultralytics>=8.3
+huggingface_hub
+pandas
+matplotlib
+imagehash
+pyyaml
+pytest

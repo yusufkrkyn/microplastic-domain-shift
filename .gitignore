@@ -1,0 +1,20 @@
+# Veri ve büyük çıktılar depoya konmaz
+data/raw/
+data/processed/
+data/external/
+runs/
+*.pt
+*.cache
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS / editör
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
