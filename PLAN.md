@@ -10,6 +10,8 @@ Simgeler: 🧑 sen yaparsın · 🤝 Claude ile birlikte · ⏳ arka planda çal
 
 ---
 
+> **11 Aralık notu:** Plan öne çekildi: veri hazırlama ve PyQt6 ilk sürümü bitti, 12 eğitim başladı. Planda adı geçen `hf3`, `ext3`, `prepare_hf.py`, `prepare_ext.py` yerine `hf`, `jh`, `prepare_data.py` kullanılıyor. Güncel veri bulguları: `docs/veri_dogrulama.md`.
+
 ## Durum özeti (8 Aralık 2026, başlangıç günü)
 
 - [x] Rapor okundu, proje klasörü ve git deposu kuruldu
@@ -33,10 +35,10 @@ vSON raporu iki kaynağı "aday" olarak bırakıp iki soruyu doğrulanmak üzere
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
 | [x] Çar 9 | 1 sa | 🧑 `gh auth login` ile GitHub'a giriş; 🤝 depoyu public olarak GitHub'a gönderme | GitHub'da depo |
-| [ ] Per 10 | 1 sa | 🧑 YOLO temelleri: bounding box, IoU, precision/recall, mAP@0.5 ve mAP@0.5:0.95 farkı | `docs/notlar/01_yolo_temelleri.md` |
+| [x] Per 10 | 1 sa | 🧑 YOLO temelleri: bounding box, IoU, precision/recall, mAP@0.5 ve mAP@0.5:0.95 farkı | `docs/notlar/01_yolo_temelleri.md` |
 | [ ] Cum 11 | 1 sa | 🤝 Danışmana durum e-postası: iki doğrulama sorusunun cevabı, B planı için **onay isteği** + 🧑 Baniya vd. yazarlarına tam veri talebi + Zenodo EcoLens (23077899) erişim talebi (taslakları Claude hazırlar, **sen gönderirsin**). Adaylar: `docs/dis_veri_adaylari.md` | gönderilmiş 3 talep |
-| [ ] Cmt 12 | 2 sa | 🤝 **Pellet kararı (A/B)**, `prepare_hf.py`'yi karara göre güncelleme, testler, `hf3` veri kümesini oluşturma | `data/processed/hf3`, `stats.json` |
-| [ ] Paz 13 | 2 sa | 🤝 `validate_dataset.py` ile HF doğrulama (geçersiz satır, yineleme, sızıntı), 20 örnek görüntüyü kutularıyla inceleme | `docs/veri_dogrulama_hf.md` |
+| [x] Cmt 12 | 2 sa | 🤝 **Pellet kararı (A/B)**, `prepare_hf.py`'yi karara göre güncelleme, testler, `hf3` veri kümesini oluşturma | `data/processed/hf3`, `stats.json` |
+| [x] Paz 13 | 2 sa | 🤝 `validate_dataset.py` ile HF doğrulama (geçersiz satır, yineleme, sızıntı), 20 örnek görüntüyü kutularıyla inceleme | `docs/veri_dogrulama_hf.md` |
 
 ### Hafta 1 · 14–20 Aralık: literatür taraması
 Her makale için tek tablo satırı: amaç, veri (kaynak, sınıflar, görüntü sayısı, lisans), yöntem, metrik, **verisi indirilebilir mi?**, bizim projeye katkısı.
@@ -54,9 +56,9 @@ Her makale için tek tablo satırı: amaç, veri (kaynak, sınıflar, görüntü
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
 | [ ] Pzt 21 | 1 sa | 🧑 Seçilen dış verinin indirilmesi; lisans, köken, atıf bilgisinin kaydı | `data/raw/<dis_veri>/`, kaynakça |
-| [ ] Sal 22 | 1 sa | 🤝 Sınıf eşleştirme tablosu: iki kaynakta Fiber/Film/Fragment tanımları, dışlanan sınıflar | `docs/sinif_eslestirme.md` |
-| [ ] Çar 23 | 1 sa | 🤝 `prepare_ext.py`: dış veriyi ortak YOLO şemasına çevirme (0 fiber, 1 film, 2 fragment) | `data/processed/ext3` |
-| [ ] Per 24 | 1 sa | 🤝 Çapraz yineleme kontrolü: HF ile dış veri arasında phash ile **sızıntı yok** kanıtı | `results/sizinti_kontrolu.json` |
+| [x] Sal 22 | 1 sa | 🤝 Sınıf eşleştirme tablosu: iki kaynakta Fiber/Film/Fragment tanımları, dışlanan sınıflar | `docs/sinif_eslestirme.md` |
+| [x] Çar 23 | 1 sa | 🤝 `prepare_ext.py`: dış veriyi ortak YOLO şemasına çevirme (0 fiber, 1 film, 2 fragment) | `data/processed/ext3` |
+| [x] Per 24 | 1 sa | 🤝 Çapraz yineleme kontrolü: HF ile dış veri arasında phash ile **sızıntı yok** kanıtı | `results/sizinti_kontrolu.json` |
 | [ ] Cum 25 | 1 sa | 🧑 Dış veriden 20 örneği kutularıyla inceleme; şüpheli etiketleri not alma | `docs/veri_dogrulama_ext.md` |
 | [ ] Cmt 26 | 2 sa | 🤝 İki veri kümesinin karşılaştırma tablosu + grafikler (sınıf dağılımı, görüntü boyutu, nesne boyutu) | `results/figures/veri_karsilastirma.png` |
 | [ ] Paz 27 | 2 sa | 🧑 İP1 kapanış notu (1 sayfa) + danışmana gönderim | `docs/IP1_rapor.md` ✅ **İP1 biter** |
@@ -65,7 +67,7 @@ Her makale için tek tablo satırı: amaç, veri (kaynak, sınıflar, görüntü
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
 | [ ] Pzt 28 | 1 sa | 🧑 İP1'de kalan işler / danışman geri bildirimi | — |
-| [ ] Sal 29 | 1 sa | 🤝 Deneme eğitimi: 1 epok, boru hattı uçtan uca çalışıyor mu | ilk `runs/train/...` |
+| [x] Sal 29 | 1 sa | 🤝 Deneme eğitimi: 1 epok, boru hattı uçtan uca çalışıyor mu | ilk `runs/train/...` |
 | [ ] Çar 30 | 1 sa | 🧑 Eğitim çıktılarını okumayı öğrenme (`results.csv`, kayıp eğrileri) | `docs/notlar/02_egitim_ciktilari.md` |
 | — 31 Ara, 1 Oca | — | Tatil | — |
 | [ ] Cmt 2 | 2 sa | Tampon (geride kalan gün varsa) | — |
