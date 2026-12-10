@@ -1,0 +1,24 @@
+{
+  "train": {
+    "images": 273,
+    "fiber": 767,
+    "film": 808,
+    "fragment": 813,
+    "other": 797
+  },
+  "val": {
+    "images": 81,
+    "fiber": 247,
+    "film": 242,
+    "fragment": 230,
+    "other": 212
+  },
+  "test": {
+    "images": 47,
+    "fiber": 139,
+    "film": 155,
+    "fragment": 147,
+    "other": 133
+  },
+  "dropped_images": 1646
+}

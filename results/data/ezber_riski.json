@@ -1,0 +1,62 @@
+{
+  "hf": {
+    "val": {
+      "fiber": {
+        "kutu": 247,
+        "ayni_konum_orani": 0.972
+      },
+      "film": {
+        "kutu": 242,
+        "ayni_konum_orani": 0.818
+      },
+      "fragment": {
+        "kutu": 230,
+        "ayni_konum_orani": 0.809
+      }
+    },
+    "test": {
+      "fiber": {
+        "kutu": 139,
+        "ayni_konum_orani": 0.971
+      },
+      "film": {
+        "kutu": 155,
+        "ayni_konum_orani": 0.845
+      },
+      "fragment": {
+        "kutu": 147,
+        "ayni_konum_orani": 0.83
+      }
+    }
+  },
+  "jh": {
+    "val": {
+      "fiber": {
+        "kutu": 182,
+        "ayni_konum_orani": 0.341
+      },
+      "film": {
+        "kutu": 24,
+        "ayni_konum_orani": 0.208
+      },
+      "fragment": {
+        "kutu": 143,
+        "ayni_konum_orani": 0.203
+      }
+    },
+    "test": {
+      "fiber": {
+        "kutu": 162,
+        "ayni_konum_orani": 0.272
+      },
+      "film": {
+        "kutu": 22,
+        "ayni_konum_orani": 0.136
+      },
+      "fragment": {
+        "kutu": 156,
+        "ayni_konum_orani": 0.212
+      }
+    }
+  }
+}

@@ -5,8 +5,8 @@ Model yeniden eğitilmez; yalnızca çıkarım + metrik hesaplanır.
 ayrıca çıkarım süresi). Karmaşıklık matrisi ve PR eğrileri runs/eval/ altına çizilir.
 
 Örnek:
-  python scripts/evaluate.py --weights runs/train/hf3_aug_s0/weights/best.pt \
-      --data data/processed/hf3/data.yaml --split test --tag hf3-test
+  python scripts/evaluate.py --weights runs/train/hf_aug_s0/weights/best.pt \
+      --data data/processed/hf/data.yaml --split test --tag hf-test
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TARGETS = ("fiber", "film", "fragment")
 
 
 def f1(p: float, r: float) -> float:
@@ -44,12 +45,14 @@ def evaluate(weights: str, data: str, split: str, tag: str, imgsz: int = 640, ba
     # Ultralytics yalnızca etiketi olan sınıfları listeler; eksik sınıfları açıkça belirt.
     for c, n in names.items():
         per_class.setdefault(n, None)
-    mp, mr = float(box.mp), float(box.mr)
+    # Genel değer: yalnızca ortak 3 sınıfın ortalaması ("other" metriklere katılmaz).
+    target = [per_class[n] for n in TARGETS if per_class.get(n)]
+    overall = {k: sum(v[k] for v in target) / len(target)
+               for k in ("precision", "recall", "f1", "map50", "map50_95")}
     out = {
         "run": run, "weights": str(w.relative_to(ROOT)) if w.is_relative_to(ROOT) else str(w),
         "data": data, "split": split, "tag": tag,
-        "overall": {"precision": mp, "recall": mr, "f1": f1(mp, mr),
-                    "map50": float(box.map50), "map50_95": float(box.map)},
+        "overall": overall,  # macro, 3 ortak sınıf
         "per_class": per_class,
         "speed_ms_per_image": {k: round(v, 2) for k, v in m.speed.items()},
         "settings": {"imgsz": imgsz, "conf": conf, "iou": iou},
@@ -65,7 +68,7 @@ def main() -> None:
     p.add_argument("--weights", nargs="+", required=True, help="bir veya daha fazla best.pt")
     p.add_argument("--data", required=True)
     p.add_argument("--split", default="test", choices=["train", "val", "test"])
-    p.add_argument("--tag", required=True, help="ör. hf3-val, hf3-test, ext-test")
+    p.add_argument("--tag", required=True, help="ör. hf-val, hf-test, ext-test")
     p.add_argument("--device", default="0")
     a = p.parse_args()
     for w in a.weights:

@@ -8,7 +8,7 @@ Protokol (rapor Bölüm 2):
   - üç tekrar: seed 0, 1, 2
 
 Örnek:
-  python scripts/train.py --data data/processed/hf3/data.yaml --name hf3 --aug aug --seeds 0 1 2
+  python scripts/train.py --data data/processed/hf/data.yaml --name hf --aug aug --seeds 0 1 2
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def train_one(data: str, name: str, aug: str, seed: int, model: str, epochs: int
     t0 = time.time()
     YOLO(model).train(
         data=str(Path(data).resolve()), epochs=epochs, patience=patience, imgsz=imgsz, batch=batch,
-        seed=seed, deterministic=True, amp=True, device=device, workers=workers, pretrained=True,
+        optimizer="AdamW", lr0=0.001, seed=seed, deterministic=True, amp=True, device=device, workers=workers, pretrained=True,
         project=str(project), name=run_name, exist_ok=True, plots=True, verbose=False, **hyp,
     )
     elapsed = time.time() - t0
@@ -63,7 +63,7 @@ def train_one(data: str, name: str, aug: str, seed: int, model: str, epochs: int
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--data", required=True)
-    p.add_argument("--name", required=True, help="kaynak adı, ör. hf3")
+    p.add_argument("--name", required=True, help="kaynak adı, ör. hf")
     p.add_argument("--aug", choices=["aug", "noaug", "both"], default="both")
     p.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     p.add_argument("--model", default="yolov8n.pt")

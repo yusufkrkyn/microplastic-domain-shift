@@ -3,12 +3,11 @@
 ΔmAP@0.5 = iç test mAP@0.5 − dış test mAP@0.5 (her koşul için, aynı modeller üzerinde).
 
 Örnek:
-  python scripts/summarize.py --internal hf3-test --external ext-test
+  python scripts/summarize.py
 Çıktı: results/summary.csv, results/summary_per_class.csv, results/summary.md
 """
 from __future__ import annotations
 
-import argparse
 import json
 import re
 from pathlib import Path
@@ -34,10 +33,6 @@ def load() -> pd.DataFrame:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser()
-    p.add_argument("--internal", required=True)
-    p.add_argument("--external", required=True)
-    a = p.parse_args()
     df = load()
     if df.empty:
         raise SystemExit("results/eval içinde sonuç yok")
@@ -50,9 +45,10 @@ def main() -> None:
     g.to_csv(out / "summary_per_class.csv", index=False)
 
     # ΔmAP@0.5 seed bazında eşleştirilerek
-    piv = df[df["tag"].isin([a.internal, a.external])].pivot_table(
-        index=["source", "aug", "seed", "class"], columns="tag", values="map50").dropna()
-    piv["delta_map50"] = piv[a.internal] - piv[a.external]
+    test = df[df["tag"].isin(["hf-test", "jh-test"])].copy()
+    test["where"] = ["ic" if t == f"{s}-test" else "dis" for s, t in zip(test["source"], test["tag"])]
+    piv = test.pivot_table(index=["source", "aug", "seed", "class"], columns="where", values="map50").dropna()
+    piv["delta_map50"] = piv["ic"] - piv["dis"]
     delta = piv.groupby(["source", "aug", "class"])["delta_map50"].agg(["mean", "std"]).round(3).reset_index()
     delta.to_csv(out / "delta_map50.csv", index=False)
 

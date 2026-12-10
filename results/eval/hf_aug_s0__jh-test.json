@@ -1,0 +1,55 @@
+{
+  "run": "hf_aug_s0",
+  "weights": "runs\\train\\hf_aug_s0\\weights\\best.pt",
+  "data": "data/processed/jh/data.yaml",
+  "split": "test",
+  "tag": "jh-test",
+  "overall": {
+    "precision": 0.041151118933531745,
+    "recall": 0.04946185501741057,
+    "f1": 0.04470234291182848,
+    "map50": 0.010918717191483523,
+    "map50_95": 0.003653247597324676
+  },
+  "per_class": {
+    "fiber": {
+      "precision": 0.1140282711294208,
+      "recall": 0.1419753086419753,
+      "f1": 0.12647634851017986,
+      "map50": 0.0319889481430948,
+      "map50_95": 0.010680890320780543
+    },
+    "film": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "map50": 0.0,
+      "map50_95": 0.0
+    },
+    "fragment": {
+      "precision": 0.009425085671174449,
+      "recall": 0.00641025641025641,
+      "f1": 0.007630680225305578,
+      "map50": 0.0007672034313557678,
+      "map50_95": 0.00027885247119348555
+    },
+    "other": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "map50": 2.420582698804474e-06,
+      "map50_95": 7.261748096413421e-07
+    }
+  },
+  "speed_ms_per_image": {
+    "preprocess": 0.96,
+    "inference": 5.74,
+    "loss": 0.0,
+    "postprocess": 1.0
+  },
+  "settings": {
+    "imgsz": 640,
+    "conf": 0.001,
+    "iou": 0.6
+  }
+}

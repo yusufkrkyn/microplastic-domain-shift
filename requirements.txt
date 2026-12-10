@@ -7,3 +7,4 @@ matplotlib
 imagehash
 pyyaml
 pytest
+PyQt6
