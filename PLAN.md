@@ -10,7 +10,7 @@ Simgeler: 🧑 sen yaparsın · 🤝 Claude ile birlikte · ⏳ arka planda çal
 
 ---
 
-> **11 Aralık notu:** Plan öne çekildi: veri hazırlama ve PyQt6 ilk sürümü bitti, 12 eğitim başladı. Planda adı geçen `hf3`, `ext3`, `prepare_hf.py`, `prepare_ext.py` yerine `hf`, `jh`, `prepare_data.py` kullanılıyor. Güncel veri bulguları: `docs/veri_dogrulama.md`.
+> **11 Aralık notu:** Plan öne çekildi: veri hazırlama ve PyQt6 ilk sürümü bitti, 12 eğitim ve iki yönlü testler ön deney olarak tamamlandı (`docs/sonuclar.md`); danışman onayından sonra kesinleşir. Planda adı geçen `hf3`, `ext3`, `prepare_hf.py`, `prepare_ext.py` yerine `hf`, `jh`, `prepare_data.py` kullanılıyor. Güncel veri bulguları: `docs/veri_dogrulama.md`.
 
 ## Durum özeti (8 Aralık 2026, başlangıç günü)
 
@@ -82,22 +82,22 @@ Protokol (rapordan): YOLOv8n, önceden eğitilmiş ağırlıklar, 640×640, en f
 ### Hafta 4 · 4–10 Ocak
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
-| [ ] Pzt 4 | 1 sa | 🤝 Deney protokolünün yazılması (sabit ayarlar, artırma listesi, neden mosaic kapalı) | `docs/deney_protokolu.md` |
+| [x] Pzt 4 | 1 sa | 🤝 Deney protokolünün yazılması (sabit ayarlar, artırma listesi, neden mosaic kapalı) | `docs/deney_protokolu.md` |
 | [ ] Sal 5 | 1 sa | 🧑 Transfer öğrenme ve erken durdurma nedir, kısa not | `docs/notlar/03_transfer_ogrenme.md` |
-| [ ] Çar 6 | 1 sa | 🤝 GPU bellek testi (batch 8/16), süre ölçümü | protokolde batch kararı |
-| [ ] Per 7 | 1 sa | 🤝 `train.py` / `evaluate.py` gözden geçirme ve küçük testler | commit |
+| [x] Çar 6 | 1 sa | 🤝 GPU bellek testi (batch 8/16), süre ölçümü | protokolde batch kararı |
+| [x] Per 7 | 1 sa | 🤝 `train.py` / `evaluate.py` gözden geçirme ve küçük testler | commit |
 | [ ] Cum 8 | 1 sa | 🧑 Hiperparametre kuralı: dış test **hiç** kullanılmayacak; kontrol listesi | protokole ek |
-| [ ] Cmt 9 | 2 sa | ⏳ **Artırmalı** eğitim × 3 seed; beklerken eğri okuma | `runs/train/hf3_aug_s{0,1,2}` |
-| [ ] Paz 10 | 2 sa | ⏳ **Artırmasız** eğitim × 3 seed | `runs/train/hf3_noaug_s{0,1,2}` |
+| [x] Cmt 9 | 2 sa | ⏳ **Artırmalı** eğitim × 3 seed; beklerken eğri okuma | `runs/train/hf3_aug_s{0,1,2}` |
+| [x] Paz 10 | 2 sa | ⏳ **Artırmasız** eğitim × 3 seed | `runs/train/hf3_noaug_s{0,1,2}` |
 
 ### Hafta 5 · 11–17 Ocak: iç doğrulama
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
-| [ ] Pzt 11 | 1 sa | 🤝 6 modelin doğrulama (val) değerlendirmesi | `results/eval/*__hf3-val.json` |
-| [ ] Sal 12 | 1 sa | 🤝 6 modelin iç test değerlendirmesi | `results/eval/*__hf3-test.json` |
-| [ ] Çar 13 | 1 sa | 🧑 Sınıf bazlı tablo (P, R, F1, mAP@0.5, mAP@0.5:0.95; ortalama ± std) | `results/ic_dogrulama.md` |
-| [ ] Per 14 | 1 sa | 🧑 Karmaşıklık matrisi yorumu: hangi sınıflar karışıyor? | tabloya yorum |
-| [ ] Cum 15 | 1 sa | 🧑 Eğitim süresi, çıkarım süresi, model boyutu tablosu | tabloya ek |
+| [x] Pzt 11 | 1 sa | 🤝 6 modelin doğrulama (val) değerlendirmesi | `results/eval/*__hf3-val.json` |
+| [x] Sal 12 | 1 sa | 🤝 6 modelin iç test değerlendirmesi | `results/eval/*__hf3-test.json` |
+| [x] Çar 13 | 1 sa | 🧑 Sınıf bazlı tablo (P, R, F1, mAP@0.5, mAP@0.5:0.95; ortalama ± std) | `results/ic_dogrulama.md` |
+| [x] Per 14 | 1 sa | 🧑 Karmaşıklık matrisi yorumu: hangi sınıflar karışıyor? | tabloya yorum |
+| [x] Cum 15 | 1 sa | 🧑 Eğitim süresi, çıkarım süresi, model boyutu tablosu | tabloya ek |
 | [ ] Cmt 16 | 2 sa | 🤝 İç doğrulama hatalı örnekleri (yanlış pozitif / kaçırılan) görselleştirme | `results/figures/ic_hatalar/` |
 | [ ] Paz 17 | 2 sa | 🧑 İP2 kapanış notu + danışmana gönderim; **ayarlar dondurulur** | `docs/IP2_rapor.md` ✅ **İP2 biter** |
 
@@ -105,9 +105,9 @@ Protokol (rapordan): YOLOv8n, önceden eğitilmiş ağırlıklar, 640×640, en f
 vSON Hedef 2 ve Hipotez 1–3 **iki yönlü** deney istiyor: model ikinci kaynakta da eğitilip HF iç testinde değerlendirilecek.
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
-| [ ] Pzt 18 – Cum 22 | 1 sa/gün | 🤝 Ters yön hazırlığı: dış veride eğitim/val bölümü, aynı protokol | `docs/deney_protokolu.md` ek |
-| [ ] Cmt 23 | 2 sa | ⏳ Ters yön eğitimleri (aug + noaug, 3 seed) | `runs/train/ext3_*` |
-| [ ] Paz 24 | 2 sa | 🤝 Ters yön iç doğrulama | `results/eval/*__ext3-val.json` |
+| [x] Pzt 18 – Cum 22 | 1 sa/gün | 🤝 Ters yön hazırlığı: dış veride eğitim/val bölümü, aynı protokol | `docs/deney_protokolu.md` ek |
+| [x] Cmt 23 | 2 sa | ⏳ Ters yön eğitimleri (aug + noaug, 3 seed) | `runs/train/ext3_*` |
+| [x] Paz 24 | 2 sa | 🤝 Ters yön iç doğrulama | `results/eval/*__ext3-val.json` |
 
 Onaylanan dış kaynak eğitim için fazla küçükse bu durum danışmanla konuşulur. Ters yön yapılamazsa sınırlılık olarak rapora yazılır ve bu hafta tampon olur.
 
@@ -120,12 +120,12 @@ Model **yeniden eğitilmez**. Dış test kümesi yalnızca bu aşamada, bir kez 
 ### Hafta 7 · 25–31 Ocak
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
-| [ ] Pzt 25 | 1 sa | 🤝 HF modellerinin dış testte değerlendirilmesi (6 model) | `results/eval/*__ext-test.json` |
-| [ ] Sal 26 | 1 sa | 🤝 (varsa) ters yön modellerinin HF iç testte değerlendirilmesi | `results/eval/*__hf3-test.json` |
-| [ ] Çar 27 | 1 sa | 🤝 `summarize.py`: ΔmAP@0.5 = iç − dış, ortalama ± std | `results/summary.md` |
-| [ ] Per 28 | 1 sa | 🧑 **Hipotez 1:** dış mAP@0.5 iç değerden düşük mü? | `results/hipotezler.md` |
-| [ ] Cum 29 | 1 sa | 🧑 **Hipotez 2:** en büyük kayıp Film sınıfında mı? | `results/hipotezler.md` |
-| [ ] Cmt 30 | 2 sa | 🧑 **Hipotez 3:** artırmalı modellerin ΔmAP'i daha mı düşük? (3 seed, ortalama ± std) | `results/hipotezler.md` |
+| [x] Pzt 25 | 1 sa | 🤝 HF modellerinin dış testte değerlendirilmesi (6 model) | `results/eval/*__ext-test.json` |
+| [x] Sal 26 | 1 sa | 🤝 (varsa) ters yön modellerinin HF iç testte değerlendirilmesi | `results/eval/*__hf3-test.json` |
+| [x] Çar 27 | 1 sa | 🤝 `summarize.py`: ΔmAP@0.5 = iç − dış, ortalama ± std | `results/summary.md` |
+| [x] Per 28 | 1 sa | 🧑 **Hipotez 1:** dış mAP@0.5 iç değerden düşük mü? | `results/hipotezler.md` |
+| [x] Cum 29 | 1 sa | 🧑 **Hipotez 2:** en büyük kayıp Film sınıfında mı? | `results/hipotezler.md` |
+| [x] Cmt 30 | 2 sa | 🧑 **Hipotez 3:** artırmalı modellerin ΔmAP'i daha mı düşük? (3 seed, ortalama ± std) | `results/hipotezler.md` |
 | [ ] Paz 31 | 2 sa | 🤝 Dış testte hata örnekleri; alan kayması görselleri (aynı sınıf, iki kaynak yan yana) | `results/figures/dis_hatalar/` |
 
 ### Hafta 8 · 1–7 Şubat: toparlama

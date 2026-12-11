@@ -54,7 +54,8 @@ def main() -> None:
     if not data:
         raise SystemExit("results/eval içinde sonuç yok")
     md = ["# Sonuçlar (ön deney)", "",
-          "ALL = 3 ortak sınıfın ortalaması. n = tekrar sayısı. aug/noaug = veri artırmalı/artırmasız.", "",
+          "ALL = 3 ortak sınıfın ortalaması. n = tekrar sayısı. aug/noaug = veri artırmalı/artırmasız.",
+          "Dikkat: model bir sınıfı hiç doğru bulamazsa (R = 0) P değeri anlamsızdır; F1 ve mAP esas alınmalı.", "",
           "| Eğitim | Koşul | Test | Sınıf | n | P | R | F1 | mAP@0.5 | mAP@0.5:0.95 |", "|---|---|---|---|---|---|---|---|---|---|"]
     with (OUT / "summary.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
