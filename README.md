@@ -40,7 +40,7 @@ python -m pytest tests
 - [Çalışma planı](PLAN.md)
 - [Veri doğrulama sonuçları](docs/veri_dogrulama.md): **HF kaynağı neredeyse tek sahneden oluşuyor; sonuçları okurken önemli**
 - Ara kapanış notları: [İP1](docs/IP1_rapor.md) · [İP2](docs/IP2_rapor.md) · [İP3](docs/IP3_rapor.md)
-- [Sınırlılıklar](docs/sinirliliklar.md) · [Danışman sunumu](docs/danisman_sunumu.pptx)
+- [Yeniden üretme denetimi](docs/yeniden_uretme.md) · [Sınırlılıklar](docs/sinirliliklar.md) · [Danışman sunumu](docs/danisman_sunumu.pptx)
 - [Literatür taraması](docs/literatur.md)
 - **[Sonuçlar ve hipotezler](docs/sonuclar.md)** · [ayrıntılı tablo](results/summary.md)
 

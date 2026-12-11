@@ -137,7 +137,7 @@ Model **yeniden eğitilmez**. Dış test kümesi yalnızca bu aşamada, bir kez 
 | [ ] Per 4 | 1 sa | 🧑 İP3 kapanış notu | `docs/IP3_rapor.md` ✅ **İP3 biter** |
 | [x] Cum 5 | 1 sa | 🤝 Temiz bir klasörde baştan yeniden üretme testi | doğrulama |
 | [x] Cmt 6 | 2 sa | 🧑 Danışman sunumu (5–8 slayt) | sunum |
-| [ ] Paz 7 | 2 sa | 🤝 GitHub sürümü `v0.1-ip3` + bir sonraki dönem (İP4 PyQt6 arayüzü) planı | GitHub release |
+| [x] Paz 7 | 2 sa | 🤝 GitHub sürümü `v0.1-ip3` + bir sonraki dönem (İP4 PyQt6 arayüzü) planı | GitHub release |
 
 ---
 
