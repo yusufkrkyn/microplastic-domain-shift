@@ -19,10 +19,10 @@ os.environ.setdefault("YOLO_OFFLINE", "true")
 
 LOW_CONF = 0.50  # bunun altındaki tahminler "düşük güven" sayılır
 CLASSES = {  # model sınıfı -> (ekranda görünen ad, renk)
-    "fiber": ("Fiber (lif)", "#e53935"),
-    "film": ("Film", "#1e88e5"),
-    "fragment": ("Fragment (parça)", "#2e9e44"),
-    "other": ("Diğer (pelet/köpük)", "#8a8f98"),
+    "fiber": ("Fiber (lif)", "#ff7a6b"),
+    "film": ("Film", "#5cb3ff"),
+    "fragment": ("Fragment (parça)", "#4fd69c"),
+    "other": ("Diğer (pelet/köpük)", "#c3a6ff"),
 }
 
 
@@ -68,10 +68,10 @@ def main() -> int:
     import numpy as np
     import torch  # noqa: F401  Windows'ta Qt'den önce yüklenmeli (DLL çakışması)
     from PIL import Image, ImageOps
-    from PyQt6.QtCore import QRectF, Qt, QThread, QTimer, pyqtSignal
-    from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
-    from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
-                                 QMainWindow, QMessageBox, QProgressDialog, QPushButton, QSlider, QTableWidget, QTableWidgetItem,
+    from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, QThread, QTimer, pyqtSignal
+    from PyQt6.QtGui import QColor, QFont, QIcon, QImage, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPolygonF
+    from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                                 QMainWindow, QMessageBox, QProgressBar, QProgressDialog, QPushButton, QSlider,
                                  QVBoxLayout, QWidget)
 
     model_cache: dict = {}
@@ -117,20 +117,101 @@ def main() -> int:
             except Exception as e:  # kullanıcıya gösterilir
                 self.failed.emit(str(e))
 
+    def draw_lens(p: QPainter, cx: float, cy: float, r: float):
+        """Mikroskop görüş alanı: daire içinde lif, film ve parça."""
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.translate(cx, cy)
+        p.scale(r / 100, r / 100)
+        p.setPen(QPen(QColor("#2f7f86"), 4))
+        p.setBrush(QColor("#12363d"))
+        p.drawEllipse(QPointF(0, 0), 96, 96)
+        fiber = QPainterPath(QPointF(-58, 26))
+        fiber.cubicTo(-40, -50, -14, 40, 8, -22)
+        fiber.cubicTo(14, -44, 30, -58, 44, -48)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.setPen(QPen(QColor(CLASSES["fiber"][1]), 8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        p.drawPath(fiber)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(CLASSES["fragment"][1]))
+        p.drawPolygon(QPolygonF([QPointF(22, 14), QPointF(52, 6), QPointF(58, 34), QPointF(34, 46)]))
+        p.setBrush(QColor(CLASSES["film"][1]))
+        p.drawPolygon(QPolygonF([QPointF(-22, 44), QPointF(6, 40), QPointF(12, 64), QPointF(-12, 70)]))
+        p.setBrush(QColor(CLASSES["other"][1]))
+        p.drawEllipse(QPointF(-36, -38), 13, 13)
+        p.restore()
+
+    def lens_pixmap(size: int) -> QPixmap:
+        pix = QPixmap(size, size)
+        pix.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pix)
+        draw_lens(p, size / 2, size / 2, size / 2)
+        p.end()
+        return pix
+
+    class Combo(QComboBox):
+        def wheelEvent(self, e):  # tekerlekle yanlışlıkla model değişmesin
+            e.ignore()
+
+        def paintEvent(self, e):
+            super().paintEvent(e)
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setPen(QPen(QColor("#8fa9ad"), 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            x, y = self.width() - 20, self.height() / 2
+            p.drawPolyline(QPolygonF([QPointF(x - 5, y - 2), QPointF(x, y + 3), QPointF(x + 5, y - 2)]))
+
+    class ShareBar(QWidget):
+        """Bulunan parçacıkların türlere göre payı."""
+        def __init__(self):
+            super().__init__()
+            self.setFixedHeight(10)
+            self.counts: dict = {}
+
+        def paintEvent(self, e):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            clip = QPainterPath()
+            clip.addRoundedRect(QRectF(self.rect()), 5, 5)
+            p.setClipPath(clip)
+            p.fillRect(self.rect(), QColor("#24404a"))
+            total, x = sum(self.counts.values()), 0.0
+            for c, n in self.counts.items():
+                w = self.width() * n / total
+                end = x + w >= self.width() - 0.5
+                p.fillRect(QRectF(x, 0, w - (0 if end else 2), 10), QColor(CLASSES[c][1]))
+                if not end:
+                    p.fillRect(QRectF(x + w - 2, 0, 2, 10), QColor("#132a32"))
+                x += w
+
     class Viewer(QLabel):
         dropped = pyqtSignal(str)
+        clicked = pyqtSignal()
 
         def __init__(self):
             super().__init__()
             self.setAcceptDrops(True)
-            self.setMinimumSize(520, 520)
-            self.pix, self.dets = None, []
+            self.setMinimumSize(480, 400)
+            self.pix, self.dets, self.hover = None, [], False
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         def dragEnterEvent(self, e):
             if e.mimeData().hasUrls():
                 e.acceptProposedAction()
+                self.hover = True
+                self.update()
+
+        def dragLeaveEvent(self, e):
+            self.hover = False
+            self.update()
+
+        def mouseReleaseEvent(self, e):
+            if self.pix is None and e.button() == Qt.MouseButton.LeftButton:
+                self.clicked.emit()
 
         def dropEvent(self, e):
+            self.hover = False
+            self.update()
             self.dropped.emit(e.mimeData().urls()[0].toLocalFile())
 
         def annotated(self) -> QPixmap:
@@ -141,48 +222,78 @@ def main() -> int:
             u = max(out.width(), out.height()) / 640
             font = QFont("Segoe UI")
             font.setPixelSize(max(9, round(13 * u)))
+            font.setWeight(QFont.Weight.DemiBold)
             p.setFont(font)
             for d in self.dets:
                 name, color = CLASSES.get(d["cls"], (d["cls"], "#ffffff"))
                 x1, y1, x2, y2 = d["xyxy"]
                 low = d["conf"] < LOW_CONF
                 p.setBrush(Qt.BrushStyle.NoBrush)
-                p.setPen(QPen(QColor(color), 2.2 * u, Qt.PenStyle.DashLine if low else Qt.PenStyle.SolidLine))
-                p.drawRect(QRectF(x1, y1, x2 - x1, y2 - y1))
+                box = QRectF(x1, y1, x2 - x1, y2 - y1)
+                if not low:  # açık zeminde de seçilsin diye koyu kontur (kesik çizginin boşluklarını doldurmasın)
+                    p.setPen(QPen(QColor(8, 20, 25, 150), 4.4 * u))
+                    p.drawRoundedRect(box, 4 * u, 4 * u)
+                p.setPen(QPen(QColor(color), 2.4 * u, Qt.PenStyle.DashLine if low else Qt.PenStyle.SolidLine))
+                p.drawRoundedRect(box, 4 * u, 4 * u)
                 text = f"{name.split(' ')[0]} %{d['conf'] * 100:.0f}{' ?' if low else ''}"
                 fm = p.fontMetrics()
-                w, h = fm.horizontalAdvance(text) + 8 * u, fm.height()
+                w, h = fm.horizontalAdvance(text) + 12 * u, fm.height() + 2 * u
                 tx = min(max(0, x1), max(0, out.width() - w))
-                ty = y1 - h if y1 >= h else y1
-                p.fillRect(QRectF(tx, ty, w, h), QColor(color))
-                p.setPen(QColor("white"))
+                ty = y1 - h - 3 * u if y1 >= h + 3 * u else y1
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QColor(color))
+                p.drawRoundedRect(QRectF(tx, ty, w, h), 4 * u, 4 * u)
+                p.setPen(QColor("#08161b"))
                 p.drawText(QRectF(tx, ty, w, h), Qt.AlignmentFlag.AlignCenter, text)
             p.end()
             return out
 
         def paintEvent(self, e):
             p = QPainter(self)
-            p.fillRect(self.rect(), QColor("#12181f"))
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            frame = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+            p.setPen(QPen(QColor("#3fd0c9"), 2) if self.hover else Qt.PenStyle.NoPen)
+            p.setBrush(QColor("#08161b"))
+            p.drawRoundedRect(frame, 14, 14)
             if self.pix is None:
-                p.setPen(QColor("#93a1b0"))
-                f = QFont("Segoe UI", 12)
+                cx, cy = self.width() / 2, self.height() / 2
+                draw_lens(p, cx, cy - 60, 92)
+                f = QFont("Segoe UI")
+                f.setPixelSize(20)
+                f.setWeight(QFont.Weight.DemiBold)
                 p.setFont(f)
-                p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
-                           "Mikroskop fotoğrafını buraya sürükleyin\nya da “Fotoğraf Yükle”ye basın")
+                p.setPen(QColor("#e8f1f1"))
+                p.drawText(QRectF(0, cy + 56, self.width(), 32), Qt.AlignmentFlag.AlignCenter,
+                           "Bırakın, yükleyelim" if self.hover else "Fotoğrafı buraya sürükleyin")
+                f.setPixelSize(14)
+                f.setWeight(QFont.Weight.Normal)
+                p.setFont(f)
+                p.setPen(QColor("#8fa9ad"))
+                p.drawText(QRectF(0, cy + 90, self.width(), 24), Qt.AlignmentFlag.AlignCenter,
+                           "ya da seçmek için tıklayın")
                 return
-            s = self.annotated().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio,
+            dpr = self.devicePixelRatioF()
+            s = self.annotated().scaled((self.size() - QSize(24, 24)) * dpr, Qt.AspectRatioMode.KeepAspectRatio,
                                         Qt.TransformationMode.SmoothTransformation)
-            p.drawPixmap((self.width() - s.width()) // 2, (self.height() - s.height()) // 2, s)
+            s.setDevicePixelRatio(dpr)
+            w, h = s.width() / dpr, s.height() / dpr
+            at = QRectF((self.width() - w) / 2, (self.height() - h) / 2, w, h)
+            clip = QPainterPath()
+            clip.addRoundedRect(at, 8, 8)
+            p.setClipPath(clip)
+            p.drawPixmap(at.topLeft(), s)
 
     class Window(QMainWindow):
         def __init__(self):
             super().__init__()
             self.setWindowTitle("Mikroplastik Analiz")
-            self.resize(1120, 720)
+            self.setWindowIcon(QIcon(lens_pixmap(64)))
+            self.resize(1180, 770)
             self.array, self.dets, self.worker, self.path = None, [], None, None
 
             self.viewer = Viewer()
             self.viewer.dropped.connect(self.load)
+            self.viewer.clicked.connect(lambda: self.btn_open.isEnabled() and self.pick())
             self.btn_open = QPushButton("Fotoğraf Yükle")
             self.btn_run = QPushButton("Analiz Et")
             self.btn_run.setObjectName("primary")
@@ -199,7 +310,7 @@ def main() -> int:
             self.btn_csv.clicked.connect(self.save_csv)
             self.btn_batch.clicked.connect(self.batch)
 
-            self.models = QComboBox()
+            self.models = Combo()
             found = [(Path(args.model).stem, Path(args.model))] if args.model else find_models()
             for name, path in found:
                 self.models.addItem(model_label(name), path)
@@ -211,49 +322,99 @@ def main() -> int:
             self.slider_label = QLabel()
             self.slider.valueChanged.connect(self.refresh)
 
-            self.table = QTableWidget(0, 3)
-            self.table.setHorizontalHeaderLabels(["Tür", "Adet", "Ort. güven"])
-            self.table.verticalHeader().hide()
-            self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-            self.table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
-            self.table.setShowGrid(False)
-            hh = self.table.horizontalHeader()
-            hh.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-            hh.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+            # Sonuç kartı: toplam, türlere göre pay çubuğu ve satırlar (satırlar kutu renklerinin de açıklaması)
+            def text(s, name):
+                lab = QLabel(s)
+                lab.setObjectName(name)
+                return lab
+            self.total = text("–", "total")
+            self.share = ShareBar()
+            grid = QGridLayout()
+            grid.setHorizontalSpacing(10)
+            grid.setVerticalSpacing(5)
+            grid.setColumnStretch(1, 1)
+            for j, s in ((2, "Adet"), (3, "Ort. güven")):
+                grid.addWidget(text(s, "muted"), 0, j, Qt.AlignmentFlag.AlignRight)
+            self.rows = {}
+            for i, (c, (name, color)) in enumerate(CLASSES.items(), 1):
+                dot = QLabel()
+                dot.setFixedSize(12, 12)
+                dot.setStyleSheet(f"background: {color}; border-radius: 6px;")
+                self.rows[c] = [QLabel(name), QLabel("0"), QLabel("–")]
+                grid.addWidget(dot, i, 0)
+                for j, lab in enumerate(self.rows[c], 1):
+                    lab.setMinimumHeight(22)
+                    grid.addWidget(lab, i, j, Qt.AlignmentFlag.AlignLeft if j == 1 else Qt.AlignmentFlag.AlignRight)
             self.warn = QLabel()
             self.warn.setObjectName("warn")
             self.warn.setWordWrap(True)
+            self.warn.setMinimumHeight(50)
             self.warn.hide()
             self.status = QLabel("Başlamak için bir fotoğraf yükleyin.")
             self.status.setWordWrap(True)
+            self.status.setObjectName("status")
             note = QLabel("Araştırma ve ön tarama amaçlıdır. Sonuçlar kimyasal polimer türünü göstermez.")
             note.setObjectName("note")
             note.setWordWrap(True)
 
+            self.busy = QProgressBar()
+            self.busy.setTextVisible(False)
+            self.busy.setFixedHeight(4)
+            self.busy.setRange(0, 1)
+
+            def card(*items):
+                f = QFrame()
+                f.setObjectName("card")
+                v = QVBoxLayout(f)
+                v.setContentsMargins(16, 12, 16, 14)
+                v.setSpacing(8)
+                for x in items:
+                    v.addLayout(x) if isinstance(x, (QHBoxLayout, QGridLayout)) else v.addWidget(x)
+                return f
+
+            def line(*widgets):
+                h = QHBoxLayout()
+                h.setSpacing(10)
+                for x in widgets:
+                    h.addWidget(x)
+                return h
+
+            logo = QLabel()
+            mark = lens_pixmap(round(44 * self.devicePixelRatioF()))
+            mark.setDevicePixelRatio(self.devicePixelRatioF())
+            logo.setPixmap(mark)
+            logo.setFixedSize(44, 44)
+            heading = QVBoxLayout()
+            heading.setSpacing(0)
+            heading.addWidget(text("Mikroplastik Analiz", "title"))
+            heading.addWidget(text("Mikroskop fotoğrafında parçacık bulma", "muted"))
+            brand = QHBoxLayout()
+            brand.setSpacing(12)
+            brand.addWidget(logo)
+            brand.addLayout(heading, 1)
+
             side = QVBoxLayout()
-            side.setSpacing(10)
-            side.addWidget(self.btn_open)
-            side.addWidget(self.btn_run)
-            side.addWidget(self.btn_batch)
-            side.addWidget(QLabel("Model"))
-            side.addWidget(self.models)
-            side.addWidget(self.slider_label)
-            side.addWidget(self.slider)
-            title = QLabel("Sonuçlar")
-            title.setObjectName("title")
-            side.addWidget(title)
-            side.addWidget(self.status)
-            side.addWidget(self.table, 1)
-            side.addWidget(self.warn)
-            saves = QHBoxLayout()
-            saves.addWidget(self.btn_save)
-            saves.addWidget(self.btn_csv)
-            side.addLayout(saves)
+            side.setContentsMargins(0, 0, 0, 0)
+            side.setSpacing(12)
+            side.addLayout(brand)
+            side.addWidget(card(line(self.btn_open, self.btn_batch), self.btn_run, self.busy,
+                                text("Model", "muted"), self.models, self.slider_label, self.slider))
+            count = QHBoxLayout()
+            count.setSpacing(14)
+            self.status.setMinimumHeight(52)
+            count.addWidget(self.total)
+            count.addWidget(self.status, 1)
+            side.addWidget(card(count, self.share, grid, self.warn, line(self.btn_save, self.btn_csv)))
+            side.addStretch(1)
             side.addWidget(note)
-            panel = QFrame()
+            panel = QWidget()
             panel.setLayout(side)
-            panel.setFixedWidth(330)
+            panel.setFixedWidth(370)
+            for b in (self.btn_open, self.btn_run, self.btn_batch, self.btn_save, self.btn_csv, self.models):
+                b.setCursor(Qt.CursorShape.PointingHandCursor)
             row = QHBoxLayout()
+            row.setContentsMargins(16, 16, 16, 16)
+            row.setSpacing(16)
             row.addWidget(self.viewer, 1)
             row.addWidget(panel)
             w = QWidget()
@@ -280,6 +441,7 @@ def main() -> int:
                 return
             self.path = Path(f)
             h, w, _ = self.array.shape
+            self.viewer.setCursor(Qt.CursorShape.ArrowCursor)
             self.viewer.pix = QPixmap.fromImage(
                 QImage(self.array.data, w, h, 3 * w, QImage.Format.Format_RGB888).copy())
             self.reset_results()
@@ -296,6 +458,8 @@ def main() -> int:
         def set_busy(self, busy: bool):
             for x in (self.btn_open, self.btn_run, self.btn_batch, self.models):
                 x.setEnabled(not busy)
+            self.busy.setRange(0, 0 if busy else 1)
+            self.busy.reset()
 
         def analyze(self):
             self.set_busy(True)
@@ -331,23 +495,25 @@ def main() -> int:
             self.viewer.dets = [d for d in self.dets if d["conf"] >= conf]
             self.viewer.update()
             rows = summarize(self.dets, conf)
-            self.table.setRowCount(len(rows))
-            for i, (c, n, mean, _) in enumerate(rows):
-                name, color = CLASSES[c]
-                for j, text in enumerate((f"●  {name}", str(n), f"%{mean * 100:.0f}")):
-                    it = QTableWidgetItem(text)
-                    if j == 0:
-                        it.setForeground(QColor(color))
-                    else:
-                        it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                    self.table.setItem(i, j, it)
+            found = {c: (n, mean) for c, n, mean, _ in rows}
+            for c, labels in self.rows.items():
+                n, mean = found.get(c, (0, 0))
+                labels[1].setText(str(n))
+                labels[2].setText(f"%{mean * 100:.0f}" if n else "–")
+                for lab in labels:
+                    lab.setStyleSheet("" if n else "color: #8fa9ad;")
+            self.share.counts = {c: n for c, (n, _) in found.items()}
+            self.share.update()
+            done = self.btn_save.isEnabled()
+            self.total.setVisible(done)
+            self.total.setText(str(sum(r[1] for r in rows)))
             low = sum(r[3] for r in rows)
             self.warn.setVisible(low > 0)
             self.warn.setText(f"⚠ {low} tahminin güveni %{LOW_CONF * 100:.0f}'nin altında (kesik çizgili). "
                               "Bunları gözle kontrol edin.")
             if self.btn_save.isEnabled():
                 total = sum(r[1] for r in rows)
-                self.status.setText(f"{total} parçacık bulundu ({self.ms:.0f} ms)." if total else
+                self.status.setText(f"parçacık bulundu\n{self.ms:.0f} milisaniyede" if total else
                                     "Bu güven düzeyinde parçacık bulunamadı. Eşiği düşürmeyi deneyin.")
 
         def save(self):
@@ -409,6 +575,7 @@ def main() -> int:
                                     + (f" {len(errors)} fotoğraf açılamadı." if errors else "")
                                     + (" Kullanıcı durdurdu; liste eksik." if stopped else "")
                                     + ("" if ok else " CSV kaydedilemedi."))
+                self.total.hide()  # sayı tek fotoğrafa ait; toplu sonuçla karışmasın
                 self.batch_finished = True
 
             def bad(msg):
@@ -429,22 +596,53 @@ def main() -> int:
 
     app = QApplication(sys.argv[:1])
     app.setStyle("Fusion")
+    if hasattr(app.styleHints(), "setColorScheme"):  # Qt 6.8+: pencere başlığı da koyu olsun
+        app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
+    if sys.platform == "win32":  # görev çubuğunda Python değil uygulamanın simgesi görünsün
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("mpds.mikroplastik.analiz")
+    pal = QPalette()
+    for role, color in (("Window", "#0d1f26"), ("WindowText", "#e8f1f1"), ("Base", "#132a32"), ("Text", "#e8f1f1"),
+                        ("Button", "#1c3a44"), ("ButtonText", "#e8f1f1"), ("Highlight", "#2f7f86"),
+                        ("HighlightedText", "#ffffff"), ("ToolTipBase", "#1c3a44"), ("ToolTipText", "#e8f1f1")):
+        pal.setColor(getattr(QPalette.ColorRole, role), QColor(color))
+    app.setPalette(pal)
     app.setStyleSheet("""
-        * { font-family: 'Segoe UI'; font-size: 14px; color: #1d2730; }
-        QMainWindow, QWidget { background: #f3f5f7; }
-        QPushButton { background: #fff; border: 1px solid #b9c3cd; border-radius: 6px; padding: 9px; }
-        QPushButton:hover { background: #e9eef2; }
-        QPushButton:focus { border: 2px solid #0b6b78; }
-        QPushButton:disabled { color: #98a3ad; border-color: #d8dee3; }
-        QPushButton#primary { background: #0b6b78; color: #fff; border: none; font-weight: 600; }
-        QPushButton#primary:hover { background: #095864; }
-        QPushButton#primary:disabled { background: #b5c6ca; color: #f3f5f7; }
-        QComboBox { background: #fff; border: 1px solid #b9c3cd; border-radius: 6px; padding: 6px; }
-        QTableWidget { background: #fff; border: 1px solid #d8dee3; border-radius: 6px; }
-        QHeaderView::section { background: #fff; border: none; border-bottom: 1px solid #d8dee3; padding: 6px; }
-        QLabel#title { font-size: 17px; font-weight: 600; }
-        QLabel#warn { background: #fff3d6; color: #6b4a00; border-radius: 6px; padding: 8px; }
-        QLabel#note { color: #5d6a76; font-size: 12px; }
+        * { font-family: 'Segoe UI'; font-size: 14px; color: #e8f1f1; }
+        QMainWindow, QDialog, QMessageBox { background: #0d1f26; }
+        QLabel { background: transparent; }
+        QFrame#card { background: #132a32; border-radius: 14px; }
+        QPushButton { background: #1c3a44; border: 2px solid #1c3a44; border-radius: 9px; padding: 8px 12px; }
+        QPushButton:hover { background: #26505c; border-color: #26505c; }
+        QPushButton:pressed { background: #17313a; }
+        QPushButton:focus { border-color: #3fd0c9; }
+        QPushButton:disabled { color: #6d878c; background: #17313a; border-color: #17313a; }
+        QPushButton#primary { background: #3fd0c9; border-color: #3fd0c9; color: #06262a; font-size: 16px;
+                              font-weight: 600; padding: 9px; }
+        QPushButton#primary:hover { background: #63ded8; border-color: #63ded8; }
+        QPushButton#primary:focus { border-color: #e8f1f1; }
+        QPushButton#primary:disabled { background: #1d4850; border-color: #1d4850; color: #7fa0a4; }
+        QComboBox { background: #1c3a44; border: 2px solid #1c3a44; border-radius: 9px; padding: 7px 10px; }
+        QComboBox:hover { background: #26505c; }
+        QComboBox:focus { border-color: #3fd0c9; }
+        QComboBox::drop-down { border: none; width: 34px; }
+        QComboBox::down-arrow { image: none; }
+        QComboBox QAbstractItemView { background: #1c3a44; border: none; padding: 4px; outline: 0;
+                                      selection-background-color: #2f7f86; }
+        QSlider { min-height: 24px; }
+        QSlider::groove:horizontal { height: 6px; background: #24404a; border-radius: 3px; }
+        QSlider::sub-page:horizontal { background: #3fd0c9; border-radius: 3px; }
+        QSlider::handle:horizontal { width: 18px; height: 18px; margin: -6px 0; border-radius: 9px; background: #e8f1f1; }
+        QSlider::handle:horizontal:hover, QSlider::handle:horizontal:focus { background: #63ded8; }
+        QProgressBar { background: transparent; border: none; border-radius: 2px; }
+        QProgressBar::chunk { background: #3fd0c9; border-radius: 2px; }
+        QProgressDialog QProgressBar { background: #24404a; border-radius: 4px; text-align: center; }
+        QLabel#title { font-size: 20px; font-weight: 600; }
+        QLabel#total { font-size: 40px; font-weight: 600; }
+        QLabel#muted, QLabel#status { color: #a3b9bc; }
+        QLabel#warn { background: #3d3217; color: #ffd98a; border-radius: 9px; padding: 6px 10px; font-size: 13px; }
+        QLabel#note { color: #8fa9ad; font-size: 12px; }
+        QToolTip { background: #1c3a44; color: #e8f1f1; border: none; padding: 5px; }
     """)
     win = Window()
     win.show()

@@ -7,6 +7,7 @@ Bir kaynaktaki mikroskop fotoğraflarıyla eğitilen model, **başka bir kaynağ
 Proje bunu Fiber, Film ve Fragment sınıfları için iki yönlü olarak ölçer.
 
 ![Uygulama](results/figures/uygulama.png)
+*Ekrandaki fotoğraf modelin kendi kaynağından (HF); yeni bir kaynakta sonuç bu kadar iyi değildir.*
 
 ## İlk sonuç
 ![İç ve dış test sonuçları](results/figures/ic_dis_map50.png)
