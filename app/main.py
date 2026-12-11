@@ -6,10 +6,17 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+# Uygulama internetten kendiliğinden paket kurmasın (ultralytics varsayılanı kurabiliyor)
+os.environ["YOLO_AUTOINSTALL"] = "false"
+os.environ.setdefault("YOLO_OFFLINE", "true")
+
 LOW_CONF = 0.50  # bunun altındaki tahminler "düşük güven" sayılır
 CLASSES = {  # model sınıfı -> (ekranda görünen ad, renk)
     "fiber": ("Fiber (lif)", "#e53935"),
@@ -44,8 +51,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--image")
     ap.add_argument("--model", help="model dosyası (.pt)")
+    ap.add_argument("--batch", nargs=2, metavar=("KLASOR", "CSV"), help="toplu analizi pencereden dener ve kapanır")
     ap.add_argument("--screenshot", help="analiz bitince ekran görüntüsü alıp kapanır")
     args = ap.parse_args()
+
+    from app.core import analyze_folder, list_images, rows_for, write_csv
 
     import numpy as np
     import torch  # noqa: F401  Windows'ta Qt'den önce yüklenmeli (DLL çakışması)
@@ -53,13 +63,41 @@ def main() -> int:
     from PyQt6.QtCore import QRectF, Qt, QThread, QTimer, pyqtSignal
     from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPixmap
     from PyQt6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
-                                 QMainWindow, QMessageBox, QPushButton, QSlider, QTableWidget, QTableWidgetItem,
+                                 QMainWindow, QMessageBox, QProgressDialog, QPushButton, QSlider, QTableWidget, QTableWidgetItem,
                                  QVBoxLayout, QWidget)
+
+    model_cache: dict = {}
+
+    def read_image(path) -> np.ndarray:
+        return np.array(ImageOps.exif_transpose(Image.open(path)).convert("RGB"))
+
+    def detect(weights: Path, array) -> tuple[list[dict], float]:
+        from ultralytics import YOLO
+        if weights not in model_cache:
+            model_cache[weights] = YOLO(str(weights))
+        r = model_cache[weights].predict(array[:, :, ::-1].copy(), conf=0.05, imgsz=640, verbose=False)[0]
+        dets = [{"cls": r.names[int(b.cls)], "conf": float(b.conf), "xyxy": b.xyxy[0].tolist()} for b in r.boxes]
+        return dets, sum(r.speed.values())
+
+    class BatchWorker(QThread):
+        progress = pyqtSignal(int, int, str)
+        done = pyqtSignal(object, object)
+        failed = pyqtSignal(str)
+
+        def __init__(self, weights: Path, folder: Path, conf: float):
+            super().__init__()
+            self.weights, self.folder, self.conf = weights, folder, conf
+
+        def run(self):
+            try:
+                self.done.emit(*analyze_folder(lambda p: detect(self.weights, read_image(p))[0], self.folder, self.conf,
+                                               self.progress.emit, self.isInterruptionRequested))
+            except Exception as e:
+                self.failed.emit(str(e))
 
     class Worker(QThread):
         done = pyqtSignal(object, float)
         failed = pyqtSignal(str)
-        cache: dict = {}
 
         def __init__(self, weights: Path, array):
             super().__init__()
@@ -67,14 +105,7 @@ def main() -> int:
 
         def run(self):
             try:
-                from ultralytics import YOLO
-                if self.weights not in self.cache:
-                    self.cache[self.weights] = YOLO(str(self.weights))
-                m = self.cache[self.weights]
-                r = m.predict(self.array[:, :, ::-1].copy(), conf=0.05, imgsz=640, verbose=False)[0]
-                dets = [{"cls": r.names[int(b.cls)], "conf": float(b.conf), "xyxy": b.xyxy[0].tolist()}
-                        for b in r.boxes]
-                self.done.emit(dets, sum(r.speed.values()))
+                self.done.emit(*detect(self.weights, self.array))
             except Exception as e:  # kullanıcıya gösterilir
                 self.failed.emit(str(e))
 
@@ -147,12 +178,18 @@ def main() -> int:
             self.btn_open = QPushButton("Fotoğraf Yükle")
             self.btn_run = QPushButton("Analiz Et")
             self.btn_run.setObjectName("primary")
-            self.btn_save = QPushButton("Sonucu Kaydet")
+            self.btn_batch = QPushButton("Klasörü Analiz Et")
+            self.btn_batch.setToolTip("Klasördeki tüm fotoğrafları analiz eder, sonucu Excel'de açılan CSV dosyasına yazar.")
+            self.btn_save = QPushButton("Resmi Kaydet")
+            self.btn_csv = QPushButton("CSV Kaydet")
+            self.btn_csv.setEnabled(False)
             self.btn_run.setEnabled(False)
             self.btn_save.setEnabled(False)
             self.btn_open.clicked.connect(self.pick)
             self.btn_run.clicked.connect(self.analyze)
             self.btn_save.clicked.connect(self.save)
+            self.btn_csv.clicked.connect(self.save_csv)
+            self.btn_batch.clicked.connect(self.batch)
 
             self.models = QComboBox()
             found = [(Path(args.model).stem, Path(args.model))] if args.model else find_models()
@@ -189,6 +226,7 @@ def main() -> int:
             side.setSpacing(10)
             side.addWidget(self.btn_open)
             side.addWidget(self.btn_run)
+            side.addWidget(self.btn_batch)
             side.addWidget(QLabel("Model"))
             side.addWidget(self.models)
             side.addWidget(self.slider_label)
@@ -199,7 +237,10 @@ def main() -> int:
             side.addWidget(self.status)
             side.addWidget(self.table, 1)
             side.addWidget(self.warn)
-            side.addWidget(self.btn_save)
+            saves = QHBoxLayout()
+            saves.addWidget(self.btn_save)
+            saves.addWidget(self.btn_csv)
+            side.addLayout(saves)
             side.addWidget(note)
             panel = QFrame()
             panel.setLayout(side)
@@ -211,6 +252,7 @@ def main() -> int:
             w.setLayout(row)
             self.setCentralWidget(w)
             self.refresh()
+            self.btn_batch.setEnabled(bool(found))
             if not found:
                 self.status.setText("Eğitilmiş model bulunamadı. Önce scripts/train.py çalıştırılmalı.")
 
@@ -224,7 +266,7 @@ def main() -> int:
             if self.worker and self.worker.isRunning():
                 return
             try:
-                self.array = np.array(ImageOps.exif_transpose(Image.open(f)).convert("RGB"))
+                self.array = read_image(f)
             except Exception:
                 QMessageBox.warning(self, "Açılamadı", "Bu dosya bir görüntü olarak açılamadı.")
                 return
@@ -237,18 +279,20 @@ def main() -> int:
         def reset_results(self):
             self.dets = []
             self.btn_save.setEnabled(False)
+            self.btn_csv.setEnabled(False)
             self.btn_run.setEnabled(self.array is not None and self.models.count() > 0)
             self.refresh()
             if self.path:
                 self.status.setText(f"{self.path.name} yüklendi. “Analiz Et”e basın.")
 
         def set_busy(self, busy: bool):
-            for x in (self.btn_open, self.btn_run, self.models):
+            for x in (self.btn_open, self.btn_run, self.btn_batch, self.models):
                 x.setEnabled(not busy)
 
         def analyze(self):
             self.set_busy(True)
             self.btn_save.setEnabled(False)
+            self.btn_csv.setEnabled(False)
             self.status.setText("Analiz ediliyor… (ilk seferde birkaç saniye sürebilir)")
             self.worker = Worker(self.models.currentData(), self.array)
             self.worker.done.connect(self.finish)
@@ -259,6 +303,7 @@ def main() -> int:
             self.dets, self.ms = dets, ms
             self.set_busy(False)
             self.btn_save.setEnabled(True)
+            self.btn_csv.setEnabled(True)
             self.refresh()
             if args.screenshot:
                 QTimer.singleShot(500, lambda: (self.grab().save(args.screenshot), QApplication.quit()))
@@ -303,6 +348,77 @@ def main() -> int:
             if f and not self.viewer.annotated().save(f):
                 QMessageBox.warning(self, "Kaydedilemedi", "Dosya bu konuma yazılamadı.")
 
+        def write(self, f, rows) -> bool:
+            try:
+                write_csv(Path(f), rows)
+                return True
+            except OSError:
+                QMessageBox.warning(self, "Kaydedilemedi", "Dosya yazılamadı. Excel'de açıksa kapatıp yeniden deneyin.")
+                return False
+
+        def save_csv(self):
+            f, _ = QFileDialog.getSaveFileName(self, "CSV kaydet", str(self.path.with_name(self.path.stem + "_analiz.csv")),
+                                               "CSV (*.csv)")
+            if f:
+                self.write(f, rows_for(self.path.name, self.dets, self.slider.value() / 100))
+
+        def batch(self):
+            d = QFileDialog.getExistingDirectory(self, "Fotoğraf klasörünü seç", str(ROOT / "data/processed"))
+            if not d:
+                return
+            n = len(list_images(Path(d)))
+            if not n:
+                QMessageBox.information(self, "Fotoğraf yok", "Bu klasörde fotoğraf bulunamadı.")
+                return
+            f, _ = QFileDialog.getSaveFileName(self, "Sonuçları kaydet", str(Path(d) / "toplu_analiz.csv"), "CSV (*.csv)")
+            if f:
+                self.start_batch(Path(d), f, n)
+
+        def start_batch(self, folder: Path, out: str, n: int):
+            run_was, self.batch_out = self.btn_run.isEnabled(), out
+            self.set_busy(True)
+            self.bar = QProgressDialog("Hazırlanıyor…", "Durdur", 0, n, self)
+            self.bar.setWindowTitle("Toplu analiz")
+            self.bar.setWindowModality(Qt.WindowModality.WindowModal)
+            self.bar.setAutoClose(False)
+            self.bar.setAutoReset(False)
+            self.bar.setMinimumDuration(0)
+            w = self.worker = BatchWorker(self.models.currentData(), folder, self.slider.value() / 100)
+            self.bar.canceled.connect(w.requestInterruption)
+
+            def tick(i, total, name):
+                self.bar.setValue(i)
+                self.bar.setLabelText(f"{i}/{total}  {name}")
+
+            def end(rows, errors):
+                stopped = w.isInterruptionRequested()
+                self.bar.close()
+                self.set_busy(False)
+                self.btn_run.setEnabled(run_was)
+                ok = self.write(self.batch_out, rows)
+                files, parts = len({r[0] for r in rows}), sum(bool(r[1]) for r in rows)
+                self.status.setText(f"{files} fotoğrafta {parts} parçacık bulundu."
+                                    + (f" {len(errors)} fotoğraf açılamadı." if errors else "")
+                                    + (" Kullanıcı durdurdu; liste eksik." if stopped else "")
+                                    + ("" if ok else " CSV kaydedilemedi."))
+                self.batch_finished = True
+
+            def bad(msg):
+                self.bar.close()
+                self.fail(msg)
+                self.btn_run.setEnabled(run_was)
+
+            w.progress.connect(tick)
+            w.done.connect(end)
+            w.failed.connect(bad)
+            w.start()
+
+        def closeEvent(self, e):
+            if self.worker and self.worker.isRunning():
+                self.worker.requestInterruption()
+                self.worker.wait()
+            e.accept()
+
     app = QApplication(sys.argv[:1])
     app.setStyle("Fusion")
     app.setStyleSheet("""
@@ -328,6 +444,12 @@ def main() -> int:
         win.load(args.image)
         if args.screenshot:
             QTimer.singleShot(300, win.analyze)
+    if args.batch:
+        folder = Path(args.batch[0])
+        timer = QTimer()
+        timer.timeout.connect(lambda: getattr(win, "batch_finished", False) and (print(win.status.text()), app.quit()))
+        timer.start(200)
+        QTimer.singleShot(300, lambda: win.start_batch(folder, args.batch[1], len(list_images(folder))))
     return app.exec()
 
 
