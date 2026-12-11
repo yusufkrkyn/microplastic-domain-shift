@@ -1,0 +1,76 @@
+{
+  "hf": {
+    "fiber": {
+      "fiber": 139,
+      "film": 0,
+      "fragment": 0,
+      "other": 0,
+      "kacirildi": 0
+    },
+    "film": {
+      "fiber": 0,
+      "film": 150,
+      "fragment": 0,
+      "other": 3,
+      "kacirildi": 2
+    },
+    "fragment": {
+      "fiber": 0,
+      "film": 0,
+      "fragment": 143,
+      "other": 0,
+      "kacirildi": 4
+    },
+    "other": {
+      "fiber": 0,
+      "film": 0,
+      "fragment": 0,
+      "other": 118,
+      "kacirildi": 15
+    },
+    "hayali": {
+      "fiber": 0,
+      "film": 2,
+      "fragment": 4,
+      "other": 23,
+      "kacirildi": 0
+    }
+  },
+  "jh": {
+    "fiber": {
+      "fiber": 29,
+      "film": 0,
+      "fragment": 0,
+      "other": 0,
+      "kacirildi": 133
+    },
+    "film": {
+      "fiber": 0,
+      "film": 0,
+      "fragment": 0,
+      "other": 0,
+      "kacirildi": 22
+    },
+    "fragment": {
+      "fiber": 20,
+      "film": 3,
+      "fragment": 2,
+      "other": 0,
+      "kacirildi": 131
+    },
+    "other": {
+      "fiber": 9,
+      "film": 1,
+      "fragment": 0,
+      "other": 0,
+      "kacirildi": 160
+    },
+    "hayali": {
+      "fiber": 339,
+      "film": 1238,
+      "fragment": 462,
+      "other": 2503,
+      "kacirildi": 0
+    }
+  }
+}

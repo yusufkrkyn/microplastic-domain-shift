@@ -33,6 +33,7 @@ python -m pytest tests
 ## Belgeler
 - [Çalışma planı](PLAN.md)
 - [Veri doğrulama sonuçları](docs/veri_dogrulama.md): **HF kaynağı neredeyse tek sahneden oluşuyor; sonuçları okurken önemli**
+- [Literatür taraması](docs/literatur.md)
 - Sonuç tablosu: `results/summary.md` (deneyler tamamlanınca oluşur)
 
 Dış veri kaynağı danışman onayı beklediği için sonuçlar şimdilik **ön deney** niteliğindedir.
