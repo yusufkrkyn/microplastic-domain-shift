@@ -41,6 +41,33 @@ def pair_bars(ax, groups, a, b, la, lb):
     ax.tick_params(length=0)
 
 
+def confusion():
+    """Hata tabloları: ilk tekrar, artırmalı; her hücre gerçek parçacık sayısı, renk satır yüzdesi."""
+    E = {s: json.loads((ROOT / f"results/errors/{s}_aug_s0.json").read_text()) for s in ("hf", "jh")}
+    rows, cols = ["fiber", "film", "fragment"], ["fiber", "film", "fragment", "other", "kacirildi"]
+    n = {"hf": "HF", "jh": "jhwang"}
+    fig, axes = plt.subplots(2, 2, figsize=(8.4, 5.8))
+    for ax, (m, t) in zip(axes.flat, (("hf", "hf"), ("hf", "jh"), ("jh", "jh"), ("jh", "hf"))):
+        v = [[E[m][t][r][c] for c in cols] for r in rows]
+        pct = [[x / sum(r) for x in r] for r in v]
+        ax.imshow(pct, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+        for i in range(3):
+            for j in range(5):
+                ax.text(j, i, v[i][j], ha="center", va="center", color="white" if pct[i][j] > .55 else INK)
+        ax.set_xticks(range(5), ["Fiber", "Film", "Fragment", "Diğer", "Kaçırıldı"], fontsize=8.5)
+        ax.set_yticks(range(3), ["Fiber", "Film", "Fragment"], fontsize=8.5)
+        ax.tick_params(length=0)
+        ax.set_title(f"{n[m]} modeli → {n[t]} testi ({'iç' if m == t else 'dış'})", fontsize=10)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.text(0, -.2, f"Olmayan parçacık (hayalî tespit): {sum(E[m][t]['hayali'].values()):,}".replace(",", "."),
+                transform=ax.transAxes, fontsize=8.5, color=MUTED, va="top")
+    fig.suptitle("Gerçek sınıf (satır) ve modelin cevabı (sütun)", x=.02, ha="left", fontweight="bold")
+    fig.text(.02, .01, "Ön deney: ilk tekrar, artırmalı, güven ≥ 0,25. Renk: satırdaki pay.", fontsize=8, color=MUTED)
+    fig.tight_layout(rect=(0, .03, 1, 1))
+    fig.savefig(FIG / "karisiklik.png", dpi=180)
+
+
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     D = load(ROOT / "results/eval")
@@ -101,6 +128,7 @@ def main():
     fig.legend(*a1.get_legend_handles_labels(), frameon=False, ncols=2, loc="lower center")
     fig.tight_layout(rect=(0, .08, 1, 1))
     fig.savefig(FIG / "veri_karsilastirma.png", dpi=180)
+    confusion()
     print({s: {cls[i]: round(st.median(v), 2) for i, v in sizes[s].items()} for s in sizes})
 
 

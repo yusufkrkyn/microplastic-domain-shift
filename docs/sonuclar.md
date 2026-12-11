@@ -34,7 +34,16 @@ yükseldi. Bu nedenle ΔmAP yanında dış mAP de raporlanmalı.
 - **jhwang → HF:** 139 fiberin 116'sı doğru. 155 filmden 29'u "fragment" sanıldı, 126'sı kaçırıldı. 147 fragmentin hepsi kaçırıldı.
 - **HF → jhwang:** 372 görüntüde 4.542 olmayan parçacık üretildi; model tanımadığı arka planı parçacık sanıyor.
 
+## Olası bir neden: parçacık boyutu
+Ortanca parçacık alanı HF'de fotoğrafın %0,3–1,0'i, jhwang'da %2,7–10,2'si. Kaybın bir kısmı bundan gelebilir;
+bu deney nedenleri ayırmadığı için kesin değildir.
+
+![Veri karşılaştırması](../results/figures/veri_karsilastirma.png)
+![Hata tabloları](../results/figures/karisiklik.png)
+
 ## Sınırlılıklar
+Tam liste: [sinirliliklar.md](sinirliliklar.md)
+
 1. HF tek sahne: hem HF iç testi hem de HF üzerinde yapılan dış test dar kapsamlıdır.
 2. jhwang görüntülerinin kökeni belgelenmemiş; danışman onayı yok.
 3. Üç tekrar az; istatistiksel anlamlılık testi yapılmadı.

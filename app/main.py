@@ -37,6 +37,14 @@ def find_models() -> list[tuple[str, Path]]:
     return sorted(found, key=lambda m: not m[0].startswith("jh_aug"))
 
 
+def model_label(name: str) -> str:
+    """Klasör adını okunur hale getirir: jh_aug_s0 -> jhwang, artırmalı, 1. tekrar."""
+    p = name.split("_")
+    if len(p) == 3 and p[0] in ("hf", "jh") and p[1] in ("aug", "noaug") and p[2][1:].isdigit():
+        return f"{'HF' if p[0] == 'hf' else 'jhwang'}, artırma{'lı' if p[1] == 'aug' else 'sız'}, {int(p[2][1:]) + 1}. tekrar"
+    return name
+
+
 def summarize(dets: list[dict], conf: float) -> list[tuple[str, int, float, int]]:
     """Sınıf başına (sınıf, adet, ortalama güven, düşük güvenli adet)."""
     rows = []
@@ -194,7 +202,7 @@ def main() -> int:
             self.models = QComboBox()
             found = [(Path(args.model).stem, Path(args.model))] if args.model else find_models()
             for name, path in found:
-                self.models.addItem(name, path)
+                self.models.addItem(model_label(name), path)
             self.models.currentIndexChanged.connect(self.reset_results)
 
             self.slider = QSlider(Qt.Orientation.Horizontal)

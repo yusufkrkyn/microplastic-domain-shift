@@ -5,3 +5,4 @@ imagehash
 pyyaml
 pytest
 PyQt6
+matplotlib

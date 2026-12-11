@@ -1,7 +1,7 @@
-# Çalışma Planı — İP1, İP2, İP3 (2 ay)
+# Çalışma Planı — İP1, İP2, İP3, İP4
 
 **Dayanak:** TÜBİTAK 2209-A araştırma önerisi, son sürüm (vSON). İP1–İP3 = rapordaki 1–6. aylar, burada 2 aya sıkıştırıldı.
-**Dönem:** 9 Aralık 2026 – 7 Şubat 2027
+**Dönem:** 9 Aralık 2026 – 28 Şubat 2027 (İP4 eklendi)
 **Tempo:** hafta içi günde ~1 saat, hafta sonu günde ~2 saat (haftada ~9 saat, toplam ~75 saat)
 **Kural:** Her oturum bir **çıktı** ile biter (dosya, tablo, not ya da commit). Bitince kutucuğu `[x]` yap ve commit at:
 `git commit -am "Plan: <gün> tamam"`. GitHub profilindeki yeşil kareler buradan gelir.
@@ -60,7 +60,7 @@ Her makale için tek tablo satırı: amaç, veri (kaynak, sınıflar, görüntü
 | [x] Çar 23 | 1 sa | 🤝 `prepare_ext.py`: dış veriyi ortak YOLO şemasına çevirme (0 fiber, 1 film, 2 fragment) | `data/processed/ext3` |
 | [x] Per 24 | 1 sa | 🤝 Çapraz yineleme kontrolü: HF ile dış veri arasında phash ile **sızıntı yok** kanıtı | `results/sizinti_kontrolu.json` |
 | [ ] Cum 25 | 1 sa | 🧑 Dış veriden 20 örneği kutularıyla inceleme; şüpheli etiketleri not alma | `docs/veri_dogrulama_ext.md` |
-| [ ] Cmt 26 | 2 sa | 🤝 İki veri kümesinin karşılaştırma tablosu + grafikler (sınıf dağılımı, görüntü boyutu, nesne boyutu) | `results/figures/veri_karsilastirma.png` |
+| [x] Cmt 26 | 2 sa | 🤝 İki veri kümesinin karşılaştırma tablosu + grafikler (sınıf dağılımı, görüntü boyutu, nesne boyutu) | `results/figures/veri_karsilastirma.png` |
 | [ ] Paz 27 | 2 sa | 🧑 İP1 kapanış notu (1 sayfa) + danışmana gönderim | `docs/IP1_rapor.md` ✅ **İP1 biter** |
 
 ### Hafta 3 · 28 Aralık – 3 Ocak: tampon ve yılbaşı
@@ -68,10 +68,10 @@ Her makale için tek tablo satırı: amaç, veri (kaynak, sınıflar, görüntü
 |---|---|---|---|
 | [ ] Pzt 28 | 1 sa | 🧑 İP1'de kalan işler / danışman geri bildirimi | — |
 | [x] Sal 29 | 1 sa | 🤝 Deneme eğitimi: 1 epok, boru hattı uçtan uca çalışıyor mu | ilk `runs/train/...` |
-| [ ] Çar 30 | 1 sa | 🧑 Eğitim çıktılarını okumayı öğrenme (`results.csv`, kayıp eğrileri) | `docs/notlar/02_egitim_ciktilari.md` |
+| [x] Çar 30 | 1 sa | 🧑 Eğitim çıktılarını okumayı öğrenme (`results.csv`, kayıp eğrileri) | `docs/notlar/02_egitim_ciktilari.md` |
 | — 31 Ara, 1 Oca | — | Tatil | — |
-| [ ] Cmt 2 | 2 sa | Tampon (geride kalan gün varsa) | — |
-| [ ] Paz 3 | 2 sa | Tampon / yazarlardan cevap geldiyse Sagarmatha verisini İP1 adımlarından geçirme | — |
+| [x] Cmt 2 | 2 sa | Tampon (geride kalan gün varsa) | — |
+| [x] Paz 3 | 2 sa | Tampon / yazarlardan cevap geldiyse Sagarmatha verisini İP1 adımlarından geçirme | — |
 
 ---
 
@@ -83,10 +83,10 @@ Protokol (rapordan): YOLOv8n, önceden eğitilmiş ağırlıklar, 640×640, en f
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
 | [x] Pzt 4 | 1 sa | 🤝 Deney protokolünün yazılması (sabit ayarlar, artırma listesi, neden mosaic kapalı) | `docs/deney_protokolu.md` |
-| [ ] Sal 5 | 1 sa | 🧑 Transfer öğrenme ve erken durdurma nedir, kısa not | `docs/notlar/03_transfer_ogrenme.md` |
+| [x] Sal 5 | 1 sa | 🧑 Transfer öğrenme ve erken durdurma nedir, kısa not | `docs/notlar/03_transfer_ogrenme.md` |
 | [x] Çar 6 | 1 sa | 🤝 GPU bellek testi (batch 8/16), süre ölçümü | protokolde batch kararı |
 | [x] Per 7 | 1 sa | 🤝 `train.py` / `evaluate.py` gözden geçirme ve küçük testler | commit |
-| [ ] Cum 8 | 1 sa | 🧑 Hiperparametre kuralı: dış test **hiç** kullanılmayacak; kontrol listesi | protokole ek |
+| [x] Cum 8 | 1 sa | 🧑 Hiperparametre kuralı: dış test **hiç** kullanılmayacak; kontrol listesi | protokole ek |
 | [x] Cmt 9 | 2 sa | ⏳ **Artırmalı** eğitim × 3 seed; beklerken eğri okuma | `runs/train/hf3_aug_s{0,1,2}` |
 | [x] Paz 10 | 2 sa | ⏳ **Artırmasız** eğitim × 3 seed | `runs/train/hf3_noaug_s{0,1,2}` |
 
@@ -98,7 +98,7 @@ Protokol (rapordan): YOLOv8n, önceden eğitilmiş ağırlıklar, 640×640, en f
 | [x] Çar 13 | 1 sa | 🧑 Sınıf bazlı tablo (P, R, F1, mAP@0.5, mAP@0.5:0.95; ortalama ± std) | `results/ic_dogrulama.md` |
 | [x] Per 14 | 1 sa | 🧑 Karmaşıklık matrisi yorumu: hangi sınıflar karışıyor? | tabloya yorum |
 | [x] Cum 15 | 1 sa | 🧑 Eğitim süresi, çıkarım süresi, model boyutu tablosu | tabloya ek |
-| [ ] Cmt 16 | 2 sa | 🤝 İç doğrulama hatalı örnekleri (yanlış pozitif / kaçırılan) görselleştirme | `results/figures/ic_hatalar/` |
+| [x] Cmt 16 | 2 sa | 🤝 İç doğrulama hatalı örnekleri (yanlış pozitif / kaçırılan) görselleştirme | `results/figures/ic_hatalar/` |
 | [ ] Paz 17 | 2 sa | 🧑 İP2 kapanış notu + danışmana gönderim; **ayarlar dondurulur** | `docs/IP2_rapor.md` ✅ **İP2 biter** |
 
 ### Hafta 6 · 18–24 Ocak: ikinci yön (dış kaynakta eğitim)
@@ -126,18 +126,33 @@ Model **yeniden eğitilmez**. Dış test kümesi yalnızca bu aşamada, bir kez 
 | [x] Per 28 | 1 sa | 🧑 **Hipotez 1:** dış mAP@0.5 iç değerden düşük mü? | `results/hipotezler.md` |
 | [x] Cum 29 | 1 sa | 🧑 **Hipotez 2:** en büyük kayıp Film sınıfında mı? | `results/hipotezler.md` |
 | [x] Cmt 30 | 2 sa | 🧑 **Hipotez 3:** artırmalı modellerin ΔmAP'i daha mı düşük? (3 seed, ortalama ± std) | `results/hipotezler.md` |
-| [ ] Paz 31 | 2 sa | 🤝 Dış testte hata örnekleri; alan kayması görselleri (aynı sınıf, iki kaynak yan yana) | `results/figures/dis_hatalar/` |
+| [x] Paz 31 | 2 sa | 🤝 Dış testte hata örnekleri; alan kayması görselleri (aynı sınıf, iki kaynak yan yana) | `results/figures/dis_hatalar/` |
 
 ### Hafta 8 · 1–7 Şubat: toparlama
 | Gün | Süre | Görev | Çıktı |
 |---|---|---|---|
-| [ ] Pzt 1 | 1 sa | 🧑 Sınırlılıklar: küçük veri, tek Roboflow kaynağı, kutu/poligon dönüşümü, dış veri değişikliği | `docs/sinirliliklar.md` |
-| [ ] Sal 2 | 1 sa | 🤝 README: kurulum, adım adım yeniden üretme komutları, sonuç tablosu | `README.md` |
-| [ ] Çar 3 | 1 sa | 🧑 Sonuç grafikleri (iç ve dış mAP çubuk grafiği, sınıf bazında) | `results/figures/` |
+| [x] Pzt 1 | 1 sa | 🧑 Sınırlılıklar: küçük veri, tek Roboflow kaynağı, kutu/poligon dönüşümü, dış veri değişikliği | `docs/sinirliliklar.md` |
+| [x] Sal 2 | 1 sa | 🤝 README: kurulum, adım adım yeniden üretme komutları, sonuç tablosu | `README.md` |
+| [x] Çar 3 | 1 sa | 🧑 Sonuç grafikleri (iç ve dış mAP çubuk grafiği, sınıf bazında) | `results/figures/` |
 | [ ] Per 4 | 1 sa | 🧑 İP3 kapanış notu | `docs/IP3_rapor.md` ✅ **İP3 biter** |
-| [ ] Cum 5 | 1 sa | 🤝 Temiz bir klasörde baştan yeniden üretme testi | doğrulama |
-| [ ] Cmt 6 | 2 sa | 🧑 Danışman sunumu (5–8 slayt) | sunum |
+| [x] Cum 5 | 1 sa | 🤝 Temiz bir klasörde baştan yeniden üretme testi | doğrulama |
+| [x] Cmt 6 | 2 sa | 🧑 Danışman sunumu (5–8 slayt) | sunum |
 | [ ] Paz 7 | 2 sa | 🤝 GitHub sürümü `v0.1-ip3` + bir sonraki dönem (İP4 PyQt6 arayüzü) planı | GitHub release |
+
+---
+
+## AŞAMA 4 — İP4: Masaüstü uygulaması (8 – 28 Şubat)
+Önerideki İP4 işleri. Tarihler planlanan haftalardır; işler 11 Aralık 2026'da öne çekilerek yapıldı.
+
+| Hafta | Görev | Çıktı |
+|---|---|---|
+| [x] 8–14 Şubat | Fotoğraf yükleme, analiz, sınıf ve güven gösterimi, düşük güven uyarısı | `app/main.py` |
+| [x] 8–14 Şubat | Klasörü toplu analiz ve CSV dışa aktarma | `app/core.py` |
+| [x] 15–21 Şubat | Testler, bozuk fotoğraf ve ekran kartsız çalışma denemesi | `tests/` |
+| [x] 15–21 Şubat | Okunur model adları, kullanım kılavuzu | `docs/kullanim_kilavuzu.md` |
+| [x] 22–28 Şubat | İP1–İP3 ara kapanış notları, hata tabloları, sunum | `docs/IP*_rapor.md`, `docs/danisman_sunumu.pptx` |
+
+**Açık kalanlar (Yusuf):** danışman onayı, makalelerin tam metni, uygulamanın danışmanla denenmesi.
 
 ---
 

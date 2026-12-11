@@ -8,9 +8,14 @@ Proje bunu Fiber, Film ve Fragment sınıfları için iki yönlü olarak ölçer
 
 ![Uygulama](results/figures/uygulama.png)
 
+## İlk sonuç
+![İç ve dış test sonuçları](results/figures/ic_dis_map50.png)
+
+Modelin kendi kaynağındaki yüksek puanı, görmediği kaynakta korunmadı. Ayrıntı: [sonuçlar ve hipotezler](docs/sonuclar.md).
+
 ## Uygulamayı açma (Windows)
 `baslat.bat` dosyasına çift tıklayın → **Fotoğraf Yükle** → **Analiz Et**.
-En az bir eğitilmiş model gerekir (model dosyaları depoda değildir).
+Ayrıntı: [kullanım kılavuzu](docs/kullanim_kilavuzu.md). En az bir eğitilmiş model gerekir (model dosyaları depoda değildir).
 
 ## Kurulum
 ```powershell
@@ -27,12 +32,15 @@ Ham veriler `data/raw/hf_amateurmind/extracted` ve `data/raw/jhwang/{images,labe
 python scripts/prepare_data.py   # veriyi ortak biçime çevirir
 python scripts/check_scene.py    # ezber riskini ölçer
 python scripts/run_all.py        # 12 eğitim + iç/dış testler
+python scripts/make_figures.py   # grafikler
 python -m pytest tests
 ```
 
 ## Belgeler
 - [Çalışma planı](PLAN.md)
 - [Veri doğrulama sonuçları](docs/veri_dogrulama.md): **HF kaynağı neredeyse tek sahneden oluşuyor; sonuçları okurken önemli**
+- Ara kapanış notları: [İP1](docs/IP1_rapor.md) · [İP2](docs/IP2_rapor.md) · [İP3](docs/IP3_rapor.md)
+- [Sınırlılıklar](docs/sinirliliklar.md) · [Danışman sunumu](docs/danisman_sunumu.pptx)
 - [Literatür taraması](docs/literatur.md)
 - **[Sonuçlar ve hipotezler](docs/sonuclar.md)** · [ayrıntılı tablo](results/summary.md)
 
